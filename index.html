@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
-    margin: 0; background: #111; color: #fff; font-family: 'Segoe UI', Tahoma, sans-serif;
+    margin: 0; background: #111; color: #fff; font-family: sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 100vh; overflow: hidden; touch-action: manipulation;
   }
@@ -62,14 +62,14 @@
   <button onclick="moveP1(1)">Вперёд ➡️</button>
   <button class="btn-green" onclick="action('jab')">👊 Прямой рукой</button>
   <button class="btn-green" onclick="action('kick')">🦵 Удар ногой</button>
-  <button ontouchstart="setBlock(true)" ontouchend="setBlock(false)" onmousedown="setBlock(true)" onmouseup="setBlock(false)">🛡️ Блок (держать)</button>
+  <button ontouchstart="setBlock(true)" ontouchend="setBlock(false)" onmousedown="setBlock(true)" onmouseup="setBlock(false)">🛡️ Блок</button>
   <button class="btn-red" onclick="action('takedown')">🤼 В партер</button>
 </div>
 
 <div class="controls" id="ground-controls" style="display:none;">
   <button class="btn-green" onclick="groundAction('gnp')">👊 Добивать</button>
-  <button class="btn-sub" onclick="groundAction('sub')">🔒 Болевой приём!</button>
-  <button onclick="groundAction('stand')">⬆️ Встать в стойку</button>
+  <button class="btn-sub" onclick="groundAction('sub')">🔒 Болевой!</button>
+  <button onclick="groundAction('stand')">⬆️ Встать</button>
 </div>
 
 <script>
@@ -86,7 +86,6 @@ function playSound(type) {
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     const now = audioCtx.currentTime;
-
     if (type === 'hit') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(140, now);
@@ -142,7 +141,6 @@ function action(type) {
   if (state.mode !== 'stand' || state.p1.timer > 0) return;
   state.p1.block = false;
   const dist = Math.abs(state.p2.x - state.p1.x);
-
   if (type === 'jab') {
     state.p1.anim = 'jab'; state.p1.timer = 15;
     if (dist <= 115) dealDamage(state.p2, 8, 'Прямой в цель!');
@@ -162,7 +160,7 @@ function action(type) {
       showMsg('ТЕЙКДАУН! Бой в партере', 60);
     } else {
       playSound('miss');
-      showMsg(state.p2.block ? 'Холлоуэй защитился от прохода!' : 'Слишком далеко для прохода!', 40);
+      showMsg(state.p2.block ? 'Холлоуэй защитился!' : 'Слишком далеко!', 40);
     }
   }
 }
@@ -175,20 +173,20 @@ function groundAction(type) {
     state.subProgress = Math.min(100, state.subProgress + 15);
   } else if (type === 'sub') {
     if (state.p2.hp > 45 && state.subProgress < 40) {
-      showMsg('Соперник слишком свежий! Сначала потряси ударами', 45);
+      showMsg('Сначала потряси ударами!', 45);
       return;
     }
     state.p1.anim = 'sub'; state.p1.timer = 20;
     state.subProgress += 35;
     playSound('hit');
-    showMsg('Болевой приём: ' + Math.min(100, state.subProgress) + '%', 35);
-    if (state.subProgress >= 100) endGame('ПОБЕДА ОЛИВЕЙРЫ БОЛЕВЫМ ПРИЁМОМ!');
+    showMsg('Болевой: ' + Math.min(100, state.subProgress) + '%', 35);
+    if (state.subProgress >= 100) endGame('ПОБЕДА БОЛЕВЫМ ПРИЁМОМ!');
   } else if (type === 'stand') {
     state.mode = 'stand';
     state.p1.x = 300; state.p2.x = 460;
     document.getElementById('ground-controls').style.display = 'none';
     document.getElementById('stand-controls').style.display = 'flex';
-    showMsg('Бойцы вернулись в стойку', 40);
+    showMsg('Бойцы встали в стойку', 40);
   }
 }
 
@@ -196,7 +194,7 @@ function dealDamage(target, dmg, hitText) {
   if (target.block) {
     dmg = Math.round(dmg * 0.25);
     playSound('block');
-    showMsg('Удар пришёлся в блок!', 25);
+    showMsg('Удар в блок!', 25);
   } else {
     playSound('hit');
     if (hitText) showMsg(hitText, 25);
@@ -205,7 +203,7 @@ function dealDamage(target, dmg, hitText) {
   target.hp = Math.max(0, target.hp - dmg);
   updateUI();
   if (target.hp <= 0) {
-    endGame(target === state.p2 ? 'НОКАУТ! ПОБЕДА ЧАРЛЬЗА ОЛИВЕЙРЫ!' : 'ПОРАЖЕНИЕ! ХОЛЛОУЭЙ ПОБЕДИЛ!');
+    endGame(target === state.p2 ? 'НОКАУТ! ПОБЕДА ОЛИВЕЙРЫ!' : 'ПОРАЖЕНИЕ! ХОЛЛОУЭЙ ПОБЕДИЛ!');
   }
 }
 
@@ -228,20 +226,22 @@ function updateUI() {
 setInterval(() => {
   if (state.mode === 'over') return;
   const dist = Math.abs(state.p2.x - state.p1.x);
-
   if (state.mode === 'stand') {
     state.p2.block = Math.random() < 0.25;
-    if (dist > 130) {
-      state.p2.x -= 28;
-    } else if (dist < 80) {
-      state.p2.x += 22;
-    } else {
+    if (dist > 130) state.p2.x -= 28;
+    else if (dist < 80) state.p2.x += 22;
+    else {
       const r = Math.random();
       if (r < 0.45) {
         state.p2.anim = 'jab'; state.p2.timer = 15;
-        if (dist <= 115) dealDamage(state.p1, 7, 'Холлоуэй попал джебом!');
+        if (dist <= 115) dealDamage(state.p1, 7, 'Холлоуэй попал!');
       } else if (r < 0.7) {
         state.p2.anim = 'kick'; state.p2.timer = 20;
         if (dist <= 150) dealDamage(state.p1, 11, 'Холлоуэй пробил кик!');
       }
     }
+  } else if (state.mode === 'ground') {
+    if (Math.random() < 0.35) {
+      state.mode = 'stand';
+      state.p1.x = 280; state.p2.x = 480;
+      document.getElementById('ground-controls').style.display = 'none';
