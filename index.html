@@ -2,246 +2,64 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MMA Fight: Oliveira vs Holloway</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MMA Fight</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  body {
-    margin: 0; background: #111; color: #fff; font-family: sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; overflow: hidden; touch-action: manipulation;
-  }
-  .hud {
-    width: 800px; max-width: 95vw; display: flex; justify-content: space-between;
-    align-items: center; margin-bottom: 10px; gap: 15px;
-  }
-  .fighter-ui { flex: 1; }
-  .name { font-weight: bold; font-size: 14px; margin-bottom: 4px; display: flex; justify-content: space-between; }
-  .bar-bg { width: 100%; height: 20px; background: #333; border-radius: 6px; overflow: hidden; border: 2px solid #555; }
-  .hp-fill { height: 100%; transition: width 0.15s; }
-  #p1-hp { background: linear-gradient(90deg, #16a34a, #4ade80); width: 100%; }
-  #p2-hp { background: linear-gradient(90deg, #ef4444, #f87171); width: 100%; float: right; }
-  canvas {
-    background: radial-gradient(circle at center, #2a2d34 0%, #16181d 100%);
-    border: 3px solid #444; border-radius: 10px; max-width: 95vw; height: auto;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-  }
-  .controls {
-    width: 800px; max-width: 95vw; margin-top: 12px; display: flex; flex-wrap: wrap;
-    gap: 8px; justify-content: center;
-  }
-  button {
-    background: #262930; color: #fff; border: 2px solid #4b5563; padding: 12px 14px;
-    border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer;
-  }
-  button:active { transform: scale(0.95); background: #374151; }
-  .btn-green { border-color: #22c55e; color: #86efac; }
-  .btn-red { border-color: #ef4444; color: #fca5a5; }
-  .btn-sub { background: #7f1d1d; border-color: #f87171; animation: pulse 0.6s infinite alternate; }
-  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#111;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;touch-action:manipulation}
+.hud{width:800px;max-width:95vw;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:15px}
+.f-ui{flex:1}
+.name{font-weight:bold;font-size:14px;margin-bottom:4px;display:flex;justify-content:space-between}
+.bar{width:100%;height:20px;background:#333;border-radius:6px;overflow:hidden;border:2px solid #555}
+.hp{height:100%;transition:width .15s}
+#p1-hp{background:#22c55e;width:100%}
+#p2-hp{background:#ef4444;width:100%;float:right}
+canvas{background:#1e2028;border:3px solid #444;border-radius:10px;max-width:95vw;height:auto}
+.ctrl{width:800px;max-width:95vw;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{background:#262930;color:#fff;border:2px solid #4b5563;padding:12px 14px;border-radius:8px;font-size:14px;font-weight:bold}
+button:active{transform:scale(.95);background:#374151}
+.g{border-color:#22c55e;color:#86efac}
+.r{border-color:#ef4444;color:#fca5a5}
+.s{background:#7f1d1d;border-color:#f87171}
 </style>
 </head>
 <body>
-
 <div class="hud">
-  <div class="fighter-ui">
-    <div class="name"><span>Ч. ОЛИВЕЙРА (Вы)</span><span id="p1-cut" style="color:#f87171"></span></div>
-    <div class="bar-bg"><div id="p1-hp" class="hp-fill"></div></div>
-  </div>
-  <div style="font-weight:900; font-size:18px; color:#fbbf24;">VS</div>
-  <div class="fighter-ui" style="text-align:right;">
-    <div class="name"><span id="p2-cut" style="color:#f87171"></span><span>М. ХОЛЛОУЭЙ</span></div>
-    <div class="bar-bg"><div id="p2-hp" class="hp-fill"></div></div>
-  </div>
+<div class="f-ui"><div class="name"><span>ОЛИВЕЙРА</span><span id="c1" style="color:#f87171"></span></div><div class="bar"><div id="p1-hp" class="hp"></div></div></div>
+<div style="font-weight:900;color:#fbbf24">VS</div>
+<div class="f-ui" style="text-align:right"><div class="name"><span id="c2" style="color:#f87171"></span><span>ХОЛЛОУЭЙ</span></div><div class="bar"><div id="p2-hp" class="hp"></div></div></div>
 </div>
-
-<canvas id="arena" width="800" height="380"></canvas>
-
-<div class="controls" id="stand-controls">
-  <button onclick="moveP1(-1)">⬅️ Назад</button>
-  <button onclick="moveP1(1)">Вперёд ➡️</button>
-  <button class="btn-green" onclick="action('jab')">👊 Прямой рукой</button>
-  <button class="btn-green" onclick="action('kick')">🦵 Удар ногой</button>
-  <button ontouchstart="setBlock(true)" ontouchend="setBlock(false)" onmousedown="setBlock(true)" onmouseup="setBlock(false)">🛡️ Блок</button>
-  <button class="btn-red" onclick="action('takedown')">🤼 В партер</button>
+<canvas id="a" width="800" height="380"></canvas>
+<div class="ctrl" id="sc">
+<button onclick="mv(-1)">⬅️ Назад</button>
+<button onclick="mv(1)">Вперёд ➡️</button>
+<button class="g" onclick="act('j')">👊 Рука</button>
+<button class="g" onclick="act('k')">🦵 Нога</button>
+<button ontouchstart="blk(1)" ontouchend="blk(0)" onmousedown="blk(1)" onmouseup="blk(0)">🛡️ Блок</button>
+<button class="r" onclick="act('t')">🤼 Партер</button>
 </div>
-
-<div class="controls" id="ground-controls" style="display:none;">
-  <button class="btn-green" onclick="groundAction('gnp')">👊 Добивать</button>
-  <button class="btn-sub" onclick="groundAction('sub')">🔒 Болевой!</button>
-  <button onclick="groundAction('stand')">⬆️ Встать</button>
+<div class="ctrl" id="gc" style="display:none">
+<button class="g" onclick="gact('g')">👊 Добивать</button>
+<button class="s" onclick="gact('s')">🔒 Болевой!</button>
+<button onclick="gact('u')">⬆️ Встать</button>
 </div>
-
 <script>
-const canvas = document.getElementById('arena');
-const ctx = canvas.getContext('2d');
-
-let audioCtx = null;
-function playSound(type) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    const now = audioCtx.currentTime;
-    if (type === 'hit') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(30, now + 0.15);
-      gain.gain.setValueAtTime(0.6, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-      osc.start(now); osc.stop(now + 0.15);
-    } else if (type === 'miss') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-      osc.start(now); osc.stop(now + 0.1);
-    } else if (type === 'block') {
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(90, now);
-      osc.frequency.exponentialRampToValueAtTime(40, now + 0.08);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-      osc.start(now); osc.stop(now + 0.08);
-    } else if (type === 'bell') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      gain.gain.setValueAtTime(0.4, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-      osc.start(now); osc.stop(now + 1.2);
-    }
-  } catch (e) {}
-}
-
-let state = {
-  mode: 'stand',
-  msg: 'БОЙ НАЧАЛСЯ!',
-  msgTimer: 60,
-  subProgress: 0,
-  p1: { x: 250, hp: 100, block: false, anim: 'idle', timer: 0, cut: false, shorts: '#16a34a', skin: '#e0ac69', hair: '#fde047' },
-  p2: { x: 520, hp: 100, block: false, anim: 'idle', timer: 0, cut: false, shorts: '#f8fafc', skin: '#c68642', hair: '#1e1b18' }
-};
-
-function showMsg(text, time = 50) { state.msg = text; state.msgTimer = time; }
-
-function moveP1(dir) {
-  if (state.mode !== 'stand' || state.p1.timer > 0) return;
-  state.p1.x = Math.max(80, Math.min(state.p2.x - 65, state.p1.x + dir * 35));
-}
-
-function setBlock(val) {
-  if (state.mode === 'stand') state.p1.block = val;
-}
-
-function action(type) {
-  if (state.mode !== 'stand' || state.p1.timer > 0) return;
-  state.p1.block = false;
-  const dist = Math.abs(state.p2.x - state.p1.x);
-  if (type === 'jab') {
-    state.p1.anim = 'jab'; state.p1.timer = 15;
-    if (dist <= 115) dealDamage(state.p2, 8, 'Прямой в цель!');
-    else { playSound('miss'); showMsg('Мимо! Подойди ближе', 25); }
-  } else if (type === 'kick') {
-    state.p1.anim = 'kick'; state.p1.timer = 22;
-    if (dist <= 155) dealDamage(state.p2, 14, 'Мощный кик!');
-    else { playSound('miss'); showMsg('Нога не достала!', 25); }
-  } else if (type === 'takedown') {
-    state.p1.anim = 'takedown'; state.p1.timer = 20;
-    if (dist <= 125 && !state.p2.block) {
-      state.mode = 'ground';
-      state.subProgress = 0;
-      document.getElementById('stand-controls').style.display = 'none';
-      document.getElementById('ground-controls').style.display = 'flex';
-      playSound('hit');
-      showMsg('ТЕЙКДАУН! Бой в партере', 60);
-    } else {
-      playSound('miss');
-      showMsg(state.p2.block ? 'Холлоуэй защитился!' : 'Слишком далеко!', 40);
-    }
-  }
-}
-
-function groundAction(type) {
-  if (state.mode !== 'ground' || state.p1.timer > 0) return;
-  if (type === 'gnp') {
-    state.p1.anim = 'gnp'; state.p1.timer = 14;
-    dealDamage(state.p2, 7, 'Добивание в партере!');
-    state.subProgress = Math.min(100, state.subProgress + 15);
-  } else if (type === 'sub') {
-    if (state.p2.hp > 45 && state.subProgress < 40) {
-      showMsg('Сначала потряси ударами!', 45);
-      return;
-    }
-    state.p1.anim = 'sub'; state.p1.timer = 20;
-    state.subProgress += 35;
-    playSound('hit');
-    showMsg('Болевой: ' + Math.min(100, state.subProgress) + '%', 35);
-    if (state.subProgress >= 100) endGame('ПОБЕДА БОЛЕВЫМ ПРИЁМОМ!');
-  } else if (type === 'stand') {
-    state.mode = 'stand';
-    state.p1.x = 300; state.p2.x = 460;
-    document.getElementById('ground-controls').style.display = 'none';
-    document.getElementById('stand-controls').style.display = 'flex';
-    showMsg('Бойцы встали в стойку', 40);
-  }
-}
-
-function dealDamage(target, dmg, hitText) {
-  if (target.block) {
-    dmg = Math.round(dmg * 0.25);
-    playSound('block');
-    showMsg('Удар в блок!', 25);
-  } else {
-    playSound('hit');
-    if (hitText) showMsg(hitText, 25);
-    if (dmg >= 12 && Math.random() < 0.45) target.cut = true;
-  }
-  target.hp = Math.max(0, target.hp - dmg);
-  updateUI();
-  if (target.hp <= 0) {
-    endGame(target === state.p2 ? 'НОКАУТ! ПОБЕДА ОЛИВЕЙРЫ!' : 'ПОРАЖЕНИЕ! ХОЛЛОУЭЙ ПОБЕДИЛ!');
-  }
-}
-
-function endGame(text) {
-  state.mode = 'over';
-  playSound('bell');
-  showMsg(text, 9999);
-  document.getElementById('stand-controls').innerHTML = '<button class="btn-green" onclick="location.reload()">🔄 Реванш</button>';
-  document.getElementById('stand-controls').style.display = 'flex';
-  document.getElementById('ground-controls').style.display = 'none';
-}
-
-function updateUI() {
-  document.getElementById('p1-hp').style.width = state.p1.hp + '%';
-  document.getElementById('p2-hp').style.width = state.p2.hp + '%';
-  document.getElementById('p1-cut').textContent = state.p1.cut ? '🩸 СЕЧКА' : '';
-  document.getElementById('p2-cut').textContent = state.p2.cut ? '🩸 СЕЧКА' : '';
-}
-
-setInterval(() => {
-  if (state.mode === 'over') return;
-  const dist = Math.abs(state.p2.x - state.p1.x);
-  if (state.mode === 'stand') {
-    state.p2.block = Math.random() < 0.25;
-    if (dist > 130) state.p2.x -= 28;
-    else if (dist < 80) state.p2.x += 22;
-    else {
-      const r = Math.random();
-      if (r < 0.45) {
-        state.p2.anim = 'jab'; state.p2.timer = 15;
-        if (dist <= 115) dealDamage(state.p1, 7, 'Холлоуэй попал!');
-      } else if (r < 0.7) {
-        state.p2.anim = 'kick'; state.p2.timer = 20;
-        if (dist <= 150) dealDamage(state.p1, 11, 'Холлоуэй пробил кик!');
-      }
-    }
-  } else if (state.mode === 'ground') {
-    if (Math.random() < 0.35) {
-      state.mode = 'stand';
-      state.p1.x = 280; state.p2.x = 480;
-      document.getElementById('ground-controls').style.display = 'none';
+const cv=document.getElementById('a'),cx=cv.getContext('2d');
+let ac=null;
+function snd(t){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.connect(g);g.connect(ac.destination);o.type=t==='b'?'square':t==='h'?'triangle':'sine';o.frequency.setValueAtTime(t==='h'?140:t==='b'?90:t==='l'?520:300,n);o.frequency.exponentialRampToValueAtTime(t==='l'?100:35,n+.15);g.gain.setValueAtTime(t==='h'?.6:.25,n);g.gain.exponentialRampToValueAtTime(.01,n+(t==='l'?1:.15));o.start(n);o.stop(n+(t==='l'?1:.15))}catch(e){}}
+let st={m:'s',msg:'БОЙ НАЧАЛСЯ!',mt:60,sp:0,p1:{x:250,hp:100,b:0,an:'i',tm:0,c:0,sh:'#16a34a',sk:'#e0ac69',hr:'#fde047'},p2:{x:520,hp:100,b:0,an:'i',tm:0,c:0,sh:'#f8fafc',sk:'#c68642',hr:'#1e1b18'}};
+function sm(t,d=45){st.msg=t;st.mt=d}
+function mv(d){if(st.m==='s'&&!st.p1.tm)st.p1.x=Math.max(80,Math.min(st.p2.x-65,st.p1.x+d*35))}
+function blk(v){if(st.m==='s')st.p1.b=v}
+function act(t){if(st.m!=='s'||st.p1.tm)return;st.p1.b=0;const d=Math.abs(st.p2.x-st.p1.x);if(t==='j'){st.p1.an='j';st.p1.tm=15;d<=115?dmg(st.p2,8,'Прямой в цель!'):(snd('m'),sm('Мимо!'))}else if(t==='k'){st.p1.an='k';st.p1.tm=22;d<=155?dmg(st.p2,14,'Мощный кик!'):(snd('m'),sm('Не достал!'))}else if(t==='t'){st.p1.an='t';st.p1.tm=20;if(d<=125&&!st.p2.b){st.m='g';st.sp=0;document.getElementById('sc').style.display='none';document.getElementById('gc').style.display='flex';snd('h');sm('ПАРТЕР!')}else{snd('m');sm(st.p2.b?'Защитился!':'Далеко!')}}}
+function gact(t){if(st.m!=='g'||st.p1.tm)return;if(t==='g'){st.p1.an='g';st.p1.tm=14;dmg(st.p2,7,'Добивание!');st.sp=Math.min(100,st.sp+15)}else if(t==='s'){if(st.p2.hp>45&&st.sp<40){sm('Сначала потряси ударами!');return}st.p1.an='s';st.p1.tm=20;st.sp+=35;snd('h');sm('Болевой: '+Math.min(100,st.sp)+'%');if(st.sp>=100)end('ПОБЕДА БОЛЕВЫМ!')}else if(t==='u'){st.m='s';st.p1.x=300;st.p2.x=460;document.getElementById('gc').style.display='none';document.getElementById('sc').style.display='flex';sm('В стойке!')}}
+function dmg(tg,v,tx){if(tg.b){v=Math.round(v*.25);snd('b');sm('Блок!')}else{snd('h');sm(tx);if(v>=12&&Math.random()<.45)tg.c=1}tg.hp=Math.max(0,tg.hp-v);document.getElementById('p1-hp').style.width=st.p1.hp+'%';document.getElementById('p2-hp').style.width=st.p2.hp+'%';document.getElementById('c1').textContent=st.p1.c?'🩸 СЕЧКА':'';document.getElementById('c2').textContent=st.p2.c?'🩸 СЕЧКА':'';if(tg.hp<=0)end(tg===st.p2?'НОКАУТ! ПОБЕДА ОЛИВЕЙРЫ!':'ХОЛЛОУЭЙ ПОБЕДИЛ!')}
+function end(tx){st.m='o';snd('l');sm(tx,9999);document.getElementById('sc').innerHTML='<button class="g" onclick="location.reload()">🔄 Реванш</button>';document.getElementById('sc').style.display='flex';document.getElementById('gc').style.display='none'}
+setInterval(()=>{if(st.m==='o')return;const d=Math.abs(st.p2.x-st.p1.x);if(st.m==='s'){st.p2.b=Math.random()<.25;if(d>130)st.p2.x-=28;else if(d<80)st.p2.x+=22;else{const r=Math.random();if(r<.45){st.p2.an='j';st.p2.tm=15;if(d<=115)dmg(st.p1,7,'Холлоуэй попал!')}else if(r<.7){st.p2.an='k';st.p2.tm=20;if(d<=150)dmg(st.p1,11,'Кик Холлоуэя!')}}}else if(st.m==='g'&&Math.random()<.35){st.m='s';st.p1.x=280;st.p2.x=480;document.getElementById('gc').style.display='none';document.getElementById('sc').style.display='flex';sm('Холлоуэй встал!')}},850);
+function df(f,l){const d=l?1:-1;cx.save();cx.translate(f.x,310);cx.fillStyle='rgba(0,0,0,.4)';cx.beginPath();cx.ellipse(0,10,35,10,0,0,7);cx.fill();cx.strokeStyle=f.sk;cx.lineWidth=12;cx.lineCap='round';cx.beginPath();cx.moveTo(-10,-55);cx.lineTo(-18,5);cx.stroke();cx.beginPath();cx.moveTo(10,-55);f.an==='k'?cx.lineTo(d*75,-75):cx.lineTo(18,5);cx.stroke();cx.fillStyle=f.sh;cx.fillRect(-20,-75,40,28);cx.fillStyle=f.sk;cx.fillRect(-18,-130,36,55);cx.beginPath();cx.arc(0,-150,18,0,7);cx.fill();cx.fillStyle=f.hr;cx.beginPath();cx.arc(0,-155,18,Math.PI,0);cx.fill();if(f.c){cx.fillStyle='#dc2626';cx.beginPath();cx.arc(d*8,-148,3,0,7);cx.fill();cx.fillRect(d*7,-148,2,12)}cx.strokeStyle=f.sk;cx.lineWidth=10;cx.beginPath();cx.moveTo(0,-120);if(f.b){cx.lineTo(d*22,-145);cx.stroke();cx.fillStyle='#111';cx.beginPath();cx.arc(d*22,-148,9,0,7);cx.fill()}else if(f.an==='j'){cx.lineTo(d*68,-125);cx.stroke();cx.fillStyle='#111';cx.beginPath();cx.arc(d*70,-125,9,0,7);cx.fill()}else{cx.lineTo(d*28,-105);cx.stroke();cx.fillStyle='#111';cx.beginPath();cx.arc(d*30,-105,8,0,7);cx.fill()}cx.restore()}
+function dg(){cx.save();cx.translate(400,315);cx.fillStyle=st.p2.sk;cx.fillRect(-60,-22,110,22);cx.fillStyle=st.p2.sh;cx.fillRect(-10,-24,30,24);cx.fillStyle=st.p2.sk;cx.beginPath();cx.arc(-72,-12,16,0,7);cx.fill();if(st.p2.c){cx.fillStyle='#dc2626';cx.beginPath();cx.arc(-72,-15,4,0,7);cx.fill()}const o=st.p1.an==='g'?14:0;cx.fillStyle=st.p1.sh;cx.fillRect(-5,-52,32,28);cx.fillStyle=st.p1.sk;cx.fillRect(-35,-75+o,45,25);cx.beginPath();cx.arc(-48,-68+o,16,0,7);cx.fill();cx.fillStyle=st.p1.hr;cx.beginPath();cx.arc(-48,-73+o,16,Math.PI,0);cx.fill();cx.restore()}
+function lp(){cx.clearRect(0,0,800,380);cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=2;for(let x=0;x<800;x+=40){cx.beginPath();cx.moveTo(x,40);cx.lineTo(x,320);cx.stroke()}for(let y=40;y<=320;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(800,y);cx.stroke()}cx.fillStyle='#1f2937';cx.fillRect(0,320,800,60);if(st.p1.tm>0)st.p1.tm--;else st.p1.an='i';if(st.p2.tm>0)st.p2.tm--;else st.p2.an='i';st.m==='g'?dg():(df(st.p1,1),df(st.p2,0));if(st.mt>0){st.mt--;cx.fillStyle='rgba(0,0,0,.65)';cx.fillRect(180,20,440,36);cx.fillStyle='#fbbf24';cx.font='bold 16px sans-serif';cx.textAlign='center';cx.fillText(st.msg,400,44)}requestAnimationFrame(lp)}
+lp();
+</script>
+</body>
+</html>
